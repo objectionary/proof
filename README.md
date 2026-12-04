@@ -74,7 +74,7 @@ It uses no `sorry` (Lean's placeholder for a missing proof)
 
 ## The theorem
 
-The relation `⟶` uses the rules of `phino` version 0.0.169
+The relation `⟶` uses the rules of `phino` version 0.0.172
   (`dd, dc, null, over, stop, norho, miss, stay, skip, dot, copy, dl`),
   applied anywhere inside a term.
 
