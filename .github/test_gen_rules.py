@@ -23,7 +23,7 @@ def test_renders_an_ordering_of_numbers(tmp_path):
 
 
 def test_renders_a_membership_in_joined_bindings(tmp_path):
-    Rules().run("gen-rules.py", tmp_path)
+    Rules().changed("dl", "when", {"in": ["Δ", ["𝐵1", "𝐵2"]]}).run("gen-rules.py", tmp_path)
     assert_that(
         (tmp_path / "Out.lean").read_text(encoding="utf-8"),
         contains_string('cond := "Δ ∈ [𝐵1, 𝐵2]"'),
@@ -32,7 +32,7 @@ def test_renders_a_membership_in_joined_bindings(tmp_path):
 
 
 def test_renders_a_negated_subset_of_joined_bindings(tmp_path):
-    Rules().run("gen-rules.py", tmp_path)
+    Rules().changed("dot", "when", {"not": {"in": [["Δ", "λ"], ["𝐵1", "𝐵2"]]}}).run("gen-rules.py", tmp_path)
     assert_that(
         (tmp_path / "Out.lean").read_text(encoding="utf-8"),
         contains_string('cond := "¬([Δ, λ] ⊆ [𝐵1, 𝐵2])"'),
@@ -53,7 +53,7 @@ def test_renders_two_functions_of_one_rule(tmp_path):
     Rules().run("gen-rules.py", tmp_path)
     assert_that(
         (tmp_path / "Out.lean").read_text(encoding="utf-8"),
-        contains_string('wher := "𝑒1 := contextualize(𝑛1, ⟦𝐵1, 𝐵2⟧) and 𝑒2 := named(⟦𝐵1, 𝜏1 ↦ 𝑛1, 𝐵2⟧)"'),
+        contains_string('wher := "𝑒1 := contextualize(𝑛1, ⟦𝐵1⟧) and 𝑒2 := named(⟦𝐵1, 𝜏1 ↦ 𝑛1⟧)"'),
         "Did not render both functions of the dot rule",
     )
 

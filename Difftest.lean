@@ -9,7 +9,8 @@ open PhiConfluence Term Attr Binding
 Emits, for each example, a tab-separated line `<input>\t<our normal form>`, where the
 input is the bare expression, as `phino rewrite` reads it.
 `.github/difftest.sh` feeds the input to `phino rewrite --normalize` and checks
-phino's normal form matches ours — the behavioral pin between our reducer and phino.
+phino's normal form matches ours modulo formation binding order — the behavioral pin
+between our reducer and phino.
 Corpus exercises every rule `phino rewrite` applies (all twelve).
 
 A formation has a parent `ρ` only when it declares one, as phino does: nothing injects a `ρ↦∅`.
@@ -54,7 +55,15 @@ def cases : List Term :=
     dispatch (form [attached rho xi]) rho,                              -- Rdot, Rskip → ⟦⟧
     dispatch (form [void rho, attached (label "x") xi]) (label "x"),    -- Rdot, Rcopy → ⟦ρ↦⟦ρ↦∅, x↦ξ⟧⟧
     app (form [void rho, void (label "x")]) (label "x") glob,           -- Rcopy beside a void ρ → ⟦ρ↦∅, x↦Φ⟧
-    form [attached rho (form [])] ]                                     -- nothing adds ρ → ⟦ρ↦⟦⟧⟧
+    form [attached rho (form [])],                                      -- nothing adds ρ → ⟦ρ↦⟦⟧⟧
+    -- unordered matching selects bindings before, between, and after their neighbours:
+    app (form [void (label "x"), attached (label "y") glob]) (label "x") glob,
+    app (form [attached (label "y") glob, void (label "x"), attached (label "z") bot]) (label "x") glob,
+    app (form [attached rho glob, attached (label "y") bot]) rho xi,
+    dispatch (form [attached (label "x") xi, void rho, attached (label "y") glob]) (label "x"),
+    dispatch (form [void (label "x"), attached (label "y") glob]) (label "x"),
+    app (form [attached (label "x") glob, attached (label "y") bot]) (label "x") xi,
+    form [delta [1], attached (label "y") glob, lambda "Fn"] ]
 
 /-- Our reducer's normal form (bounded). -/
 def normalForm (e : Term) : Term := (trace 100 e).getLastD e

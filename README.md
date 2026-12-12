@@ -74,9 +74,14 @@ It uses no `sorry` (Lean's placeholder for a missing proof)
 
 ## The theorem
 
-The relation `⟶` uses the rules of `phino` version 0.0.172
+The relation `⟶` uses the rules of `phino` version 0.0.175
   (`dd, dc, null, over, stop, norho, miss, stay, skip, dot, copy, dl`),
   applied anywhere inside a term.
+
+Lean stores bindings as lists and keeps each binding's original slot.
+`phino` treats bindings as unordered and may print a selected binding last.
+Differential tests compare formations modulo binding order;
+the kernel-checked theorem concerns the list-based `Step` relation.
 
 The theorem, `PhiConfluence.confluence`, says:
 
@@ -509,7 +514,7 @@ Several independent checks narrow that gap:
   `Difftest.lean` and `.github/difftest.sh` simplify each test program
     with both `phino rewrite --normalize` and our reducer
     and check the results are equal.
-  All 26 programs match.
+  The programs match modulo formation binding order.
   Together they exercise every modelled rule,
     including how positions skip `λ`, `Δ`, and `ρ`,
     on programs that end in `⊥` and on programs that end in real objects.

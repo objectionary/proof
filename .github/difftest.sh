@@ -4,11 +4,12 @@
 #
 # Differential test: for each example program, check that phino's normal form
 # (`phino rewrite --normalize`) equals our reducer's normal form. The behavioral
-# pin between this prover's Step relation and phino. Requires `phino` on PATH,
+# pin between this prover's Step relation and phino, modulo formation binding order.
+# Requires `phino` on PATH,
 # pinned via `--pin` to the version in .phino-version (phino aborts on a mismatch).
 
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 export PATH="$HOME/.elan/bin:$PATH"
 
 [ -f .phino-version ] || { echo "FATAL: .phino-version is missing, cannot pin phino" >&2; exit 1; }
@@ -34,10 +35,8 @@ count=0
 while IFS=$'\t' read -r input expected; do
   [ -z "${input:-}" ] && continue
   count=$((count + 1))
-  out=$(printf '%s\n' "$input" | phino --pin="$PHINO_VERSION" rewrite --normalize --flat 2>/dev/null)
-  pn=$(printf '%s' "$out" | tr -d '[:space:]'); pn=${pn#Φ↦}
-  ours=$(printf '%s' "$expected" | tr -d '[:space:]')
-  if [ "$pn" = "$ours" ]; then
+  if out=$(printf '%s\n' "$input" | phino --pin="$PHINO_VERSION" rewrite --normalize --flat 2>/dev/null) \
+      && python3 .github/phi_compare.py "$out" "$expected"; then
     echo "PASS  $input    ↝*  $expected"
   else
     echo "FAIL  $input    phino=[$out]  ours=[$expected]"
