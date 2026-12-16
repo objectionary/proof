@@ -12,7 +12,7 @@ import Mathlib.Logic.Relation
 
 The reduction relation, encoded as an inductive relation: each constructor is one
 way a term may reduce in a single step. A value of type `Step e e'` is *evidence*
-that `e` reduces to `e'`. The constructors transcribe phino 0.0.169's
+that `e` reduces to `e'`. The constructors transcribe phino 0.0.175's
 `resources/normalize/*.yaml`:
 
 * `dd`    `⊥.τ ↝ ⊥`
@@ -34,6 +34,10 @@ that `e` reduces to `e'`. The constructors transcribe phino 0.0.169's
 
 plus the congruence constructors that let a step happen inside a dispatch, an
 application, or a formation binding.
+Phino's `𝐵1` now matches all other bindings in any order. This list-based relation
+keeps the selected binding in its original slot for `copy`, `stay`, and the parent
+stored by `dot`; phino may put it last instead. Differential tests compare these
+representatives modulo binding order, including inside nested formations.
 Confluence is stated for well-formed (`WF`, unique-key) terms and proved via the parallel
 diamond (non-termination ⇒ no Newman).
 -/

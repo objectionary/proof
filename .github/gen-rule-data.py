@@ -51,24 +51,27 @@ def norm(s):
 # exists so far. Adding/removing a phino rule trips the name-set assertion in `main`.
 
 LOCK = {
+    # phino's single 𝐵1 matches all other bindings, regardless of position. The
+    # tags describe the same guards and results modulo formation binding order;
+    # Step keeps list slots, while phino may print the selected binding last.
     # NOTE — copy's guards live in phino's `𝑘` sigil (ξ-free and normal), not in `when`.
     "copy": dict(
-        expect=("⟦ 𝐵1, 𝜏1 ↦ ∅, 𝐵2 ⟧(𝜏1 ↦ 𝑘1)", "⟦ 𝐵1, 𝜏1 ↦ 𝑘1, 𝐵2 ⟧", "", ""),
+        expect=("⟦ 𝐵1, 𝜏1 ↦ ∅ ⟧(𝜏1 ↦ 𝑘1)", "⟦ 𝐵1, 𝜏1 ↦ 𝑘1 ⟧", "", ""),
         shape=".appForm",
         conds="[.slotVoid, .argXiFree, .argNf]",
         rhs=".copyFill",
     ),
     "dc": dict(expect=("⊥(𝜏 ↦ 𝑒)", "⊥", "", ""), shape=".appBot", conds="[]", rhs=".bot"),
     "dd": dict(expect=("⊥.𝜏", "⊥", "", ""), shape=".dispatchBot", conds="[]", rhs=".bot"),
-    "dl": dict(expect=("⟦𝐵1, λ ⤍ 𝑓, 𝐵2⟧", "⊥", "Δ ∈ [𝐵1, 𝐵2]", ""), shape=".form", conds="[.lambdaPresent, .deltaPresent]", rhs=".bot"),
+    "dl": dict(expect=("⟦𝐵1, λ ⤍ 𝑓⟧", "⊥", "Δ ∈ [𝐵1]", ""), shape=".form", conds="[.lambdaPresent, .deltaPresent]", rhs=".bot"),
     # NOTE — dot's normal-form guard lives in phino's `𝑛` sigil, not in `when`, and `named`
     # answers with the formation itself where no world is known, as in `phino rewrite`.
     "dot": dict(
         expect=(
-            "⟦𝐵1, 𝜏1 ↦ 𝑛1, 𝐵2⟧.𝜏1",
+            "⟦𝐵1, 𝜏1 ↦ 𝑛1⟧.𝜏1",
             "𝑒1(ρ ↦ 𝑒2)",
-            "¬([Δ, λ] ⊆ [𝐵1, 𝐵2])",
-            "𝑒1 := contextualize(𝑛1, ⟦𝐵1, 𝐵2⟧) and 𝑒2 := named(⟦𝐵1, 𝜏1 ↦ 𝑛1, 𝐵2⟧)",
+            "¬([Δ, λ] ⊆ [𝐵1])",
+            "𝑒1 := contextualize(𝑛1, ⟦𝐵1⟧) and 𝑒2 := named(⟦𝐵1, 𝜏1 ↦ 𝑛1⟧)",
         ),
         shape=".dispatchForm",
         conds="[.slotAttached, .valNf, .notLambdaWithDelta]",
@@ -81,13 +84,13 @@ LOCK = {
         rhs=".bot",
     ),
     "norho": dict(expect=("⟦𝐵1⟧.ρ", "⊥", "¬(ρ ∈ 𝐵1)", ""), shape=".dispatchForm", conds="[.attrIsRho, .slotAbsent]", rhs=".bot"),
-    "null": dict(expect=("⟦𝐵1, 𝜏1 ↦ ∅, 𝐵2⟧.𝜏1", "⊥", "", ""), shape=".dispatchForm", conds="[.slotVoid]", rhs=".bot"),
+    "null": dict(expect=("⟦𝐵1, 𝜏1 ↦ ∅⟧.𝜏1", "⊥", "", ""), shape=".dispatchForm", conds="[.slotVoid]", rhs=".bot"),
     "over": dict(
-        expect=("⟦𝐵1, 𝜏1 ↦ 𝑒1, 𝐵2⟧(𝜏1 ↦ 𝑒2)", "⊥", "¬(𝜏1 = ρ)", ""), shape=".appForm", conds="[.slotAttached, .attrNeRho]", rhs=".bot"
+        expect=("⟦𝐵1, 𝜏1 ↦ 𝑒1⟧(𝜏1 ↦ 𝑒2)", "⊥", "¬(𝜏1 = ρ)", ""), shape=".appForm", conds="[.slotAttached, .attrNeRho]", rhs=".bot"
     ),
     "skip": dict(expect=("⟦𝐵1⟧(ρ ↦ 𝑒1)", "⟦𝐵1⟧", "¬(ρ ∈ 𝐵1)", ""), shape=".appForm", conds="[.attrIsRho, .slotAbsent]", rhs=".formSame"),
     "stay": dict(
-        expect=("⟦𝐵1, ρ ↦ 𝑒1, 𝐵2⟧(ρ ↦ 𝑒2)", "⟦𝐵1, ρ ↦ 𝑒1, 𝐵2⟧", "", ""),
+        expect=("⟦𝐵1, ρ ↦ 𝑒1⟧(ρ ↦ 𝑒2)", "⟦𝐵1, ρ ↦ 𝑒1⟧", "", ""),
         shape=".appForm",
         conds="[.attrIsRho, .slotAttached]",
         rhs=".formSame",

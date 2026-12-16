@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 """
-A directory of phino normalization rules, as phino 0.0.169 ships them in resources/normalize/*.yaml,
+A directory of phino normalization rules, as phino 0.0.175 ships them in resources/normalize/*.yaml,
 which a test can change rule by rule before writing it to disk for a generator to read.
 """
 
@@ -12,23 +12,23 @@ import sys
 import yaml
 
 ORIGINAL = {
-    "copy": {"name": "copy", "pattern": "⟦ 𝐵1, 𝜏1 ↦ ∅, 𝐵2 ⟧(𝜏1 ↦ 𝑘1)", "result": "⟦ 𝐵1, 𝜏1 ↦ 𝑘1, 𝐵2 ⟧"},
+    "copy": {"name": "copy", "pattern": "⟦ 𝐵1, 𝜏1 ↦ ∅ ⟧(𝜏1 ↦ 𝑘1)", "result": "⟦ 𝐵1, 𝜏1 ↦ 𝑘1 ⟧"},
     "dc": {"name": "dc", "pattern": "⊥(𝜏 ↦ 𝑒)", "result": "⊥"},
     "dd": {"name": "dd", "pattern": "⊥.𝜏", "result": "⊥"},
     "dl": {
         "name": "dl",
-        "pattern": "⟦𝐵1, λ ⤍ 𝑓, 𝐵2⟧",
+        "pattern": "⟦𝐵1, λ ⤍ 𝑓⟧",
         "result": "⊥",
-        "when": {"in": ["Δ", ["𝐵1", "𝐵2"]]},
+        "when": {"in": ["Δ", ["𝐵1"]]},
     },
     "dot": {
         "name": "dot",
-        "pattern": "⟦𝐵1, 𝜏1 ↦ 𝑛1, 𝐵2⟧.𝜏1",
-        "when": {"not": {"in": [["Δ", "λ"], ["𝐵1", "𝐵2"]]}},
+        "pattern": "⟦𝐵1, 𝜏1 ↦ 𝑛1⟧.𝜏1",
+        "when": {"not": {"in": [["Δ", "λ"], ["𝐵1"]]}},
         "result": "𝑒1(ρ ↦ 𝑒2)",
         "where": [
-            {"meta": "𝑒1", "function": "contextualize", "args": ["𝑛1", "⟦𝐵1, 𝐵2⟧"]},
-            {"meta": "𝑒2", "function": "named", "args": ["⟦𝐵1, 𝜏1 ↦ 𝑛1, 𝐵2⟧"]},
+            {"meta": "𝑒1", "function": "contextualize", "args": ["𝑛1", "⟦𝐵1⟧"]},
+            {"meta": "𝑒2", "function": "named", "args": ["⟦𝐵1, 𝜏1 ↦ 𝑛1⟧"]},
         ],
     },
     "miss": {
@@ -37,16 +37,16 @@ ORIGINAL = {
         "result": "⊥",
         "when": {"and": [{"not": {"in": ["𝜏1", "𝐵1"]}}, {"not": {"eq": ["𝜏1", "ρ"]}}]},
     },
-    "null": {"name": "null", "pattern": "⟦𝐵1, 𝜏1 ↦ ∅, 𝐵2⟧.𝜏1", "result": "⊥"},
+    "null": {"name": "null", "pattern": "⟦𝐵1, 𝜏1 ↦ ∅⟧.𝜏1", "result": "⊥"},
     "over": {
         "name": "over",
-        "pattern": "⟦𝐵1, 𝜏1 ↦ 𝑒1, 𝐵2⟧(𝜏1 ↦ 𝑒2)",
+        "pattern": "⟦𝐵1, 𝜏1 ↦ 𝑒1⟧(𝜏1 ↦ 𝑒2)",
         "result": "⊥",
         "when": {"not": {"eq": ["𝜏1", "ρ"]}},
     },
     "norho": {"name": "norho", "pattern": "⟦𝐵1⟧.ρ", "result": "⊥", "when": {"not": {"in": ["ρ", "𝐵1"]}}},
     "skip": {"name": "skip", "pattern": "⟦𝐵1⟧(ρ ↦ 𝑒1)", "result": "⟦𝐵1⟧", "when": {"not": {"in": ["ρ", "𝐵1"]}}},
-    "stay": {"name": "stay", "pattern": "⟦𝐵1, ρ ↦ 𝑒1, 𝐵2⟧(ρ ↦ 𝑒2)", "result": "⟦𝐵1, ρ ↦ 𝑒1, 𝐵2⟧"},
+    "stay": {"name": "stay", "pattern": "⟦𝐵1, ρ ↦ 𝑒1⟧(ρ ↦ 𝑒2)", "result": "⟦𝐵1, ρ ↦ 𝑒1⟧"},
     "stop": {
         "name": "stop",
         "pattern": "⟦𝐵1⟧.𝜏1",
