@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Objectionary.com
 # SPDX-License-Identifier: MIT
-"""Compare rendered terms modulo formation binding order, as phino 0.0.175 does."""
+"""Compare rendered terms modulo formation binding order, as phino 0.0.180 does."""
 
 import re
 import sys
